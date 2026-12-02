@@ -1,0 +1,35 @@
+# Secrets - never commit
+.env
+.env.*
+*.key
+*.pem
+secrets/
+*.secret
+.databrickscfg
+
+# Data (keep code, small samples and links only)
+data/
+*.parquet
+*.csv
+*.pdf
+!samples/**
+
+# Streaming and Spark artifacts
+checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
