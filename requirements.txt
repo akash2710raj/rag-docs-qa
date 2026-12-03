@@ -1,0 +1,14 @@
+﻿requests
+beautifulsoup4
+pypdf
+numpy
+pandas
+pyarrow
+sentence-transformers
+chromadb
+rank-bm25
+streamlit
+python-dotenv
+ipykernel
+pytest
+ruff
