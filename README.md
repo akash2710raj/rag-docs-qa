@@ -2,7 +2,13 @@
 
 A Q&A app that answers questions about Apache Spark, Databricks and Kafka from their public documentation, with source citations. Built to learn vector search properly and to measure retrieval quality, not just demo it.
 
-## Planned architecture
+## Architecture (local version, in progress)
+
+![Architecture](docs/architecture.png)
+
+Details and decisions are in the [design document](docs/design.md).
+
+## Planned architecture on Databricks
 
 ```
 Docs (PDF/HTML) + Wikipedia pages
