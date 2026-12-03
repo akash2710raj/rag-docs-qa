@@ -27,9 +27,31 @@ Position of the first result that answers the question.
 
 For the first question, keyword search put an unrelated Kafka chunk on top. The likely cause is that common words such as "what", "does" and "do" are not removed, so they match the Kafka heading "What does that mean?".
 
+## Experiment 1: remove common words from keyword search (reverted)
+
+Tried making keyword search ignore stop words such as "what", "does" and "do".
+
+| Question (keyword search) | Before | After |
+|---------------------------|--------|-------|
+| What does spark.memory.fraction do? | 2 | 1 |
+| What is a topic? | 1 | 1 |
+
+The tables above show the results before this fix. Hybrid search also uses keyword search, so questions 1 to 7 were rechecked afterwards:
+
+| # | Question | Hybrid before | Hybrid after |
+|---|----------|---------------|--------------|
+| 1 | How does Kafka split data? | answer at result 4 | **worse:** no result in the top 5 mentions partitions |
+| 2 | What is an RDD? | definition section at result 3 | **worse:** definition section no longer in the top 5 |
+| 3 | How can I tune Spark memory? | partly | partly (the tuning introduction is now result 1) |
+| 4 | What does spark.memory.fraction do? | yes | yes |
+| 5 | Who founded Databricks? | yes | yes |
+| 6 | How do I create a Delta table? | no (expected) | no (expected) |
+| 7 | How do I cook rice? | no (expected) | no (expected) |
+
+**Conclusion:** the change helped one exact-name keyword search but made two broad questions worse in hybrid search, which is the default method. The change was reverted, so the code matches the first two tables. Judge changes like this on the full set of test questions, not on one example.
+
 ## What to improve
 
-- Remove common words (stop words) before keyword search, then repeat the comparison.
 - Add pages: more Kafka documentation (partitions, consumer groups) and Delta Lake documentation.
 - Add a minimum similarity score, or have the LLM answer "I don't know", for questions like number 7.
 - Try reranking the top 20 results, which may help questions 1 and 2.
