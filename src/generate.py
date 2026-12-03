@@ -32,6 +32,11 @@ RETRY_STATUSES = {429, 500, 503}
 RETRY_WAITS = [2, 5, 10]  # seconds
 
 
+def is_no_answer(answer: str) -> bool:
+    """True when the model said the documents don't hold the answer."""
+    return answer.strip().strip('"').startswith(NO_ANSWER.rstrip("."))
+
+
 class LLMError(RuntimeError):
     """A problem talking to the LLM, with a message meant for the person running the app."""
 
@@ -164,7 +169,10 @@ def main() -> int:
             collection_name(args.size, args.overlap), embedding_function=None
         )
         results = search(args.question, rows, collection, load_model(), args.k)
-        print("\n" + generate(args.question, results.to_dict("records")))
+        answer = generate(args.question, results.to_dict("records"))
+        print("\n" + answer)
+        if is_no_answer(answer):
+            return 0
         print("\nSources:")
         for number, row in enumerate(results.itertuples(), start=1):
             print(f"  [{number}] {row.title} > {row.heading}  {row.url}")

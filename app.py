@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from chunk import SETTINGS
 
-from generate import LLMError, generate
+from generate import LLMError, generate, is_no_answer
 from index import CHROMA_DIR, CHUNKS_FILE, collection_name, get_client, load_model
 from retrieve import search
 
@@ -73,10 +73,14 @@ if question.strip():
         st.warning("No matching chunks. Try other words, or the vector or hybrid method.")
     elif use_llm:
         st.header("Answer")
+        answer = ""
         try:
-            st.markdown(cached_answer(question, results.to_dict("records")))
+            answer = cached_answer(question, results.to_dict("records"))
+            st.markdown(answer)
         except LLMError as error:
             st.error(str(error))
+        if is_no_answer(answer):
+            st.stop()  # none of the chunks answered, so don't present them as sources
         st.header("Sources")
     for number, row in enumerate(results.itertuples(), start=1):
         with st.container(border=True):

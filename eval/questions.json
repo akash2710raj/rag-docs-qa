@@ -1,0 +1,17 @@
+[
+  {"question": "How does Kafka split data?", "page": "kafka.apache.org/intro", "answers": ["Topics are partitioned"]},
+  {"question": "What is a Kafka topic comparable to?", "page": "kafka.apache.org/intro", "answers": ["similar to a folder"]},
+  {"question": "How many copies of data are usually kept in production Kafka?", "page": "kafka.apache.org/intro", "answers": ["replication factor of 3"]},
+  {"question": "Do Kafka producers have to wait for consumers?", "page": "kafka.apache.org/intro", "answers": ["producers never need to wait"]},
+  {"question": "Which Kafka API is used to build data import and export connectors?", "page": "kafka.apache.org/intro", "answers": ["Kafka Connect API to build"]},
+  {"question": "At which company was Kafka created?", "page": "wiki/Apache_Kafka", "answers": ["originally developed at LinkedIn"]},
+  {"question": "What is an RDD?", "page": "rdd-programming-guide", "answers": ["concept of a resilient distributed dataset"]},
+  {"question": "What are broadcast variables for?", "page": "rdd-programming-guide", "answers": ["Broadcast variables allow the programmer"]},
+  {"question": "What can I use accumulators for in Spark?", "page": "rdd-programming-guide", "answers": ["implement counters"]},
+  {"question": "Which storage level does cache() use by default?", "page": "rdd-programming-guide", "answers": ["default storage level (MEMORY_ONLY)", "default storage level, which is"]},
+  {"question": "Why would I use Kryo serialization?", "page": "tuning", "answers": ["Kryo is significantly faster"]},
+  {"question": "What does spark.memory.fraction do?", "page": "tuning", "answers": ["spark.memory.fraction expresses"]},
+  {"question": "Who started the Spark project?", "page": "wiki/Apache_Spark", "answers": ["initially started by Matei Zaharia"]},
+  {"question": "Who founded Databricks?", "page": "wiki/Databricks", "answers": ["company was founded by Ali Ghodsi"]},
+  {"question": "Where is the Databricks head office?", "page": "wiki/Databricks", "answers": ["headquartered in San Francisco"]}
+]
