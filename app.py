@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 from chunk import SETTINGS
 
+from generate import LLMError, generate
 from index import CHROMA_DIR, CHUNKS_FILE, collection_name, get_client, load_model
 from retrieve import search
 
@@ -31,8 +32,14 @@ def load_chunks(modified: float) -> pd.DataFrame:
     return pd.read_parquet(CHUNKS_FILE)
 
 
-st.title("rag-docs-qa: search Spark, Kafka and Databricks pages")
-st.caption("This version shows the matching text. Written answers come when the LLM is added.")
+@st.cache_data(show_spinner="Writing the answer...")
+def cached_answer(question: str, chunks: list[dict]) -> str:
+    """Reuse the answer for the same question and chunks, to save free-tier requests."""
+    return generate(question, chunks)
+
+
+st.title("rag-docs-qa: ask about Spark, Kafka and Databricks")
+st.caption("Answers are written by an LLM from the matching text below. Check the sources.")
 
 if not CHUNKS_FILE.exists() or not CHROMA_DIR.exists():
     st.error("No data yet. Run ingest.py, parse.py, chunk.py and index.py from the src folder.")
@@ -51,6 +58,7 @@ with st.sidebar:
         format_func=lambda s: f"{s[0]} / {s[1]}",
     )
     k = st.slider("Number of results", 1, 10, 5)
+    use_llm = st.toggle("Write an answer with the LLM", value=True)
 
 question = st.text_input("Your question", placeholder="How does Kafka split data?")
 
@@ -63,6 +71,13 @@ if question.strip():
     )
     if results.empty:
         st.warning("No matching chunks. Try other words, or the vector or hybrid method.")
+    elif use_llm:
+        st.header("Answer")
+        try:
+            st.markdown(cached_answer(question, results.to_dict("records")))
+        except LLMError as error:
+            st.error(str(error))
+        st.header("Sources")
     for number, row in enumerate(results.itertuples(), start=1):
         with st.container(border=True):
             st.subheader(f"{number}. {row.title} › {row.heading}")
