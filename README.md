@@ -2,6 +2,10 @@
 
 A question and answer app for Apache Spark, Apache Kafka and Databricks, built on public web pages. It finds the relevant passages, asks an LLM to answer **only from those passages**, and shows the sources. Retrieval quality is **measured**, not only demonstrated.
 
+![The app answering a question, with its sources](docs/app_screenshot.png)
+
+## Architecture
+
 ![Architecture](docs/architecture.png)
 
 ## How it works

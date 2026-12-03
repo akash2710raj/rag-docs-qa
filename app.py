@@ -5,6 +5,7 @@ Usage:
 """
 
 import sys
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -46,6 +47,7 @@ if not CHUNKS_FILE.exists() or not CHROMA_DIR.exists():
     st.stop()
 
 chunks = load_chunks(CHUNKS_FILE.stat().st_mtime)
+model, client = model_and_client()  # load when the page opens, not on the first question
 
 with st.sidebar:
     st.header("Search settings")
@@ -60,23 +62,34 @@ with st.sidebar:
     k = st.slider("Number of results", 1, 10, 5)
     use_llm = st.toggle("Write an answer with the LLM", value=True)
 
-question = st.text_input("Your question", placeholder="How does Kafka split data?")
+
+
+def clear_question() -> None:
+    """Runs before the page redraws, which is when the text box can still be changed."""
+    st.session_state["question"] = ""
+
+
+question = st.text_input("Your question", placeholder="How does Kafka split data?", key="question")
+st.button("Clear", on_click=clear_question)
 
 if question.strip():
-    model, client = model_and_client()
+    started = time.perf_counter()
     rows = chunks[(chunks["chunk_size"] == size) & (chunks["overlap"] == overlap)]
     collection = client.get_collection(collection_name(size, overlap), embedding_function=None)
     results = search(
         question, rows, collection, model, k, mode, None if source == "all" else source
     )
+    st.caption(f"Search took {time.perf_counter() - started:.1f} s")
     if results.empty:
         st.warning("No matching chunks. Try other words, or the vector or hybrid method.")
     elif use_llm:
         st.header("Answer")
         answer = ""
         try:
+            started = time.perf_counter()
             answer = cached_answer(question, results.to_dict("records"))
             st.markdown(answer)
+            st.caption(f"The LLM took {time.perf_counter() - started:.1f} s")
         except LLMError as error:
             st.error(str(error))
         if is_no_answer(answer):
